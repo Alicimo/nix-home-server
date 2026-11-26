@@ -4,6 +4,8 @@
   ...
 }:
 let
+  # Includes the current Audible device-registration fixes.
+  libation = pkgs.unstable.libation;
   dir = "${config.services.globalVars.dataDir}/libation";
   books = "${config.services.globalVars.mediaDir}/Audiobooks";
 in
@@ -36,8 +38,8 @@ in
       NoNewPrivileges = true;
     };
     script = ''
-      ${pkgs.libation}/bin/libationcli scan
-      ${pkgs.libation}/bin/libationcli liberate
+      ${libation}/bin/libationcli scan -o ImportPlusTitles=false
+      ${libation}/bin/libationcli liberate
     '';
   };
 
