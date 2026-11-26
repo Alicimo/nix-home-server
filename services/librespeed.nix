@@ -9,6 +9,7 @@ in {
   virtualisation.oci-containers.containers = {
     librespeed = {
       image = "lscr.io/linuxserver/librespeed";
+      pull = "always";
       ports = ["${port}:80"];
       volumes = [
         "${config.services.globalVars.dataDir}/containers/librespeed/config:/config"

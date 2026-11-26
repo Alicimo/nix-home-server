@@ -9,7 +9,8 @@ in {
 
   virtualisation.oci-containers.containers = {
      stirling = {
-      image = "frooodle/s-pdf";
+      image = "ghcr.io/stirling-tools/stirling-pdf:latest";
+      pull = "always";
       volumes = [
         "${dir}/trainingData:/usr/share/tessdata" #Required for extra OCR languages
         "${dir}/extraConfigs:/configs"
