@@ -1,40 +1,24 @@
-{ config, ... }:
+{
+  config,
+  lib,
+  ...
+}:
 let
   bucket = "tiefenbacher-restic";
   passwordFile = "/etc/nixos/secrets/restic-password";
   environmentFile = "/etc/nixos/secrets/restic-b2.env";
-in
-{
-  services.restic.backups = {
+  backupUser = config.users.users.alistair;
+  groups = {
     core = {
-      initialize = true;
-      inhibitsSleep = true;
-      repository = "b2:${bucket}:core";
-      inherit passwordFile environmentFile;
       paths = [
         "/var/lib/nextcloud"
         "/var/lib/hass"
         "/var/lib/bitwarden_rs"
         "/etc/nixos/secrets"
       ];
-      pruneOpts = [
-        "--keep-daily 14"
-        "--keep-weekly 8"
-        "--keep-monthly 12"
-        "--keep-yearly 3"
-      ];
-      timerConfig = {
-        OnCalendar = "01:15";
-        RandomizedDelaySec = "45m";
-        Persistent = true;
-      };
     };
 
     documents = {
-      initialize = true;
-      inhibitsSleep = true;
-      repository = "b2:${bucket}:documents";
-      inherit passwordFile environmentFile;
       paths = [
         "${config.services.globalVars.dataDir}/documents"
         "${config.services.globalVars.dataDir}/backups"
@@ -45,25 +29,21 @@ in
         "${config.services.paperless.dataDir}/index"
         "${config.services.paperless.dataDir}/log"
       ];
-      pruneOpts = [
-        "--keep-daily 14"
-        "--keep-weekly 8"
-        "--keep-monthly 12"
-        "--keep-yearly 5"
-      ];
-      timerConfig = {
-        OnCalendar = "02:15";
-        RandomizedDelaySec = "90m";
-        Persistent = true;
-      };
     };
 
     photos = {
+      paths = [ "${config.services.globalVars.mediaDir}/Photos" ];
+    };
+  };
+  backups = lib.mapAttrs (
+    name: group:
+    group
+    // {
       initialize = true;
       inhibitsSleep = true;
-      repository = "b2:${bucket}:photos";
+      runCheck = true;
+      repository = "b2:${bucket}:${name}";
       inherit passwordFile environmentFile;
-      paths = [ "${config.services.globalVars.mediaDir}/Photos" ];
       pruneOpts = [
         "--keep-daily 14"
         "--keep-weekly 8"
@@ -71,10 +51,71 @@ in
         "--keep-yearly 10"
       ];
       timerConfig = {
-        OnCalendar = "03:15";
-        RandomizedDelaySec = "2h";
+        OnCalendar =
+          {
+            core = "01:15";
+            documents = "02:15";
+            photos = "03:15";
+          }
+          .${name};
         Persistent = true;
       };
-    };
-  };
+    }
+  ) groups;
+  localBackups = lib.mapAttrs' (
+    name: backup:
+    lib.nameValuePair "${name}-pihole" (
+      backup
+      // {
+        repository = "sftp:restic-pihole:/mnt/usb/backups/tiefenbacher/${name}";
+        environmentFile = null;
+        initialize = false;
+        timerConfig = {
+          OnCalendar =
+            {
+              core = "06:00";
+              documents = "07:00";
+              photos = "08:00";
+            }
+            .${name};
+          Persistent = true;
+        };
+      }
+    )
+  ) backups;
+in
+{
+  programs.ssh.extraConfig = ''
+    Host restic-pihole
+      HostName pihole
+      User ${backupUser.name}
+      IdentityFile ${backupUser.home}/.ssh/id_ed25519
+      IdentitiesOnly yes
+      BatchMode yes
+      StrictHostKeyChecking yes
+      UserKnownHostsFile ${backupUser.home}/.ssh/known_hosts
+      ConnectTimeout 15
+      ServerAliveInterval 30
+      ServerAliveCountMax 3
+  '';
+
+  services.restic.backups =
+    backups
+    // localBackups
+    // lib.mapAttrs' (
+      name: backup:
+      lib.nameValuePair "${name}-check" (
+        backup
+        // {
+          paths = [ ];
+          pruneOpts = [ ];
+          initialize = false;
+          checkOpts = [ "--read-data-subset=5%" ];
+          timerConfig = {
+            OnCalendar = "Sun *-*-* 12:00:00";
+            Persistent = true;
+          };
+        }
+      )
+    ) localBackups;
 }
