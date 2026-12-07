@@ -12,4 +12,6 @@ in {
         port = port;
         interface = "any";
     };
+
+  systemd.services.duplicati.serviceConfig.StateDirectoryMode = "0700";
 }

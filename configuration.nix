@@ -88,6 +88,7 @@
   nixpkgs.config.allowUnfree = true;
   nixpkgs.config.permittedInsecurePackages = [
   "openssl-1.1.1w"
+  "pinchflat-2025.9.26" # Retain Pinchflat during the NixOS 26.11 upgrade.
   ];
 
   # List packages installed in system profile. To seardch, run:
@@ -161,6 +162,7 @@
     useRoutingFeatures = "server";
   };
   services.atuin.enable = true;
+  services.postgresql.package = pkgs.postgresql_17;
 
   programs.direnv.enable = true;
 

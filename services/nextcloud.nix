@@ -8,7 +8,6 @@ in {
     hostName = "${fqdn}";
     https = true;
     config = {
-      adminpassFile = "${pkgs.writeText "adminpass" "test123"}";
       dbtype = "sqlite";
     };
     configureRedis = true;
