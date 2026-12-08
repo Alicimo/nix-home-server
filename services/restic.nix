@@ -11,7 +11,6 @@ let
   groups = {
     core = {
       paths = [
-        "/var/lib/nextcloud"
         "/var/lib/hass"
         "/var/lib/bitwarden_rs"
         "/etc/nixos/secrets"

@@ -80,6 +80,7 @@ icon = "navidrome.png"
 
 [nextcloud]
 module = "services/nextcloud.nix"
+enabled = false
 subdomain = "nextcloud"
 icon = "nextcloud.png"
 
