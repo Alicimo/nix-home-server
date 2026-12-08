@@ -29,4 +29,12 @@ in
       ReadWritePaths = mediaDirs;
     };
   };
+
+  services.applicationBackups.audiobookshelf = {
+    paths = [ "/var/lib/audiobookshelf" ];
+    exclude = [
+      "/var/lib/audiobookshelf/metadata/cache"
+      "/var/lib/audiobookshelf/metadata/logs"
+    ];
+  };
 }

@@ -50,4 +50,9 @@ in
       OnUnitInactiveSec = "30min";
     };
   };
+
+  services.applicationBackups.libation = {
+    paths = [ dir ];
+    exclude = [ "${dir}/in-progress" ];
+  };
 }

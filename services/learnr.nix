@@ -12,4 +12,8 @@ in
     host = "127.0.0.1";
     port = port;
   };
+
+  services.applicationBackups.learnr = {
+    paths = [ "/var/lib/private/learnr" ];
+  };
 }

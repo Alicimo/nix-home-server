@@ -1,4 +1,8 @@
-{ config, inputs, ... }:
+{
+  config,
+  inputs,
+  ...
+}:
 let
   endpoint = config.services.endpoints.navidrome-couch-2-5k;
 in
@@ -22,4 +26,8 @@ in
     allow fd7a:115c:a1e0::/48;
     deny all;
   '';
+
+  services.applicationBackups.navidrome-couch-2-5k = {
+    paths = [ "/var/lib/private/navidrome-couch-2-5k" ];
+  };
 }

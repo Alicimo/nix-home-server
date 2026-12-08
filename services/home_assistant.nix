@@ -68,4 +68,8 @@
             proxyWebsockets = true;
         };
     };
+
+    services.applicationBackups.home-assistant = {
+        paths = [ config.services.home-assistant.configDir ];
+    };
 }

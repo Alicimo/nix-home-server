@@ -14,4 +14,9 @@
       EnableInsightsCollector = false;
     };
   };
+
+  services.applicationBackups.navidrome = {
+    paths = [ config.services.navidrome.settings.DataFolder ];
+    exclude = [ "${config.services.navidrome.settings.DataFolder}/cache" ];
+  };
 }

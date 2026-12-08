@@ -1,11 +1,8 @@
 # Services are enabled by default; set enabled = false to exclude a module.
 # Module paths are relative to this repository. Omit unneeded assignments.
 
-[adguard]
-module = "services/adguard.nix"
-enabled = false
-http_port = 999
-icon = "adguard-home.png"
+[atuin]
+module = "services/atuin.nix"
 
 [audiobookshelf]
 module = "services/audiobookshelf.nix"
@@ -18,19 +15,6 @@ module = "services/baby_names.nix"
 enabled = false
 subdomain = "baby-names"
 http_port = 8023
-
-[duplicati]
-module = "services/duplicati.nix"
-subdomain = "backup"
-http_port = 1066
-icon = "duplicati.png"
-
-[ersatztv]
-module = "services/ersatztv.nix"
-enabled = false
-subdomain = "tv"
-http_port = 8409
-icon = "ersatztv.png"
 
 [filebrowser]
 module = "services/filebrowser.nix"
@@ -132,13 +116,6 @@ module = "services/train_timetable.nix"
 subdomain = "trains"
 http_port = 8025
 icon = "mdi-train"
-
-[uptime-kuma]
-module = "services/uptime.nix"
-enabled = false
-subdomain = "uptime"
-http_port = 2542
-icon = "uptime-kuma.png"
 
 [vaultwarden]
 module = "services/vaultwarden.nix"

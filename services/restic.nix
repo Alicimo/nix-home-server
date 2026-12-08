@@ -8,42 +8,26 @@ let
   passwordFile = "/etc/nixos/secrets/restic-password";
   environmentFile = "/etc/nixos/secrets/restic-b2.env";
   backupUser = config.users.users.alistair;
+  dataDir = config.services.globalVars.dataDir;
   applications = builtins.attrValues config.services.applicationBackups;
-  groups = {
-    core = {
-      paths = [
-        "/var/lib/hass"
-        "/var/lib/bitwarden_rs"
-        "/etc/nixos/secrets"
-      ];
-    };
-
-    documents = {
-      paths = [
-        "${config.services.globalVars.dataDir}/documents"
-        "${config.services.globalVars.dataDir}/backups"
-        "${config.services.paperless.dataDir}"
-      ];
-      exclude = [
-        "${config.services.paperless.dataDir}/consume"
-        "${config.services.paperless.dataDir}/index"
-        "${config.services.paperless.dataDir}/log"
-      ];
-    };
-
-    photos = {
-      paths = [ "${config.services.globalVars.mediaDir}/Photos" ];
-    };
-  };
-  selectedGroups = lib.mapAttrs (name: group: {
-    paths = lib.unique (
-      group.paths ++ lib.concatMap (app: app.paths) (lib.filter (app: app.group == name) applications)
-    );
-    exclude = lib.unique (
-      (group.exclude or [ ])
-      ++ lib.concatMap (app: app.exclude) (lib.filter (app: app.group == name) applications)
-    );
-  }) groups;
+  groups =
+    lib.mapAttrs
+      (name: paths: {
+        paths = lib.unique (
+          paths ++ lib.concatMap (app: app.paths) (lib.filter (app: app.group == name) applications)
+        );
+        exclude = lib.unique (
+          lib.concatMap (app: app.exclude) (lib.filter (app: app.group == name) applications)
+        );
+      })
+      {
+        core = [ "/etc/nixos/secrets" ];
+        documents = [
+          "${dataDir}/documents"
+          "${dataDir}/backups"
+        ];
+        photos = [ "${config.services.globalVars.mediaDir}/Photos" ];
+      };
   backups = lib.mapAttrs (
     name: group:
     group
@@ -70,7 +54,7 @@ let
         Persistent = true;
       };
     }
-  ) selectedGroups;
+  ) groups;
   localBackups = lib.mapAttrs' (
     name: backup:
     lib.nameValuePair "${name}-pihole" (
@@ -95,6 +79,13 @@ let
 in
 {
   imports = [ ../modules/application-backups.nix ];
+
+  systemd.services = lib.mapAttrs' (
+    name: _:
+    lib.nameValuePair "restic-backups-${name}" {
+      unitConfig.RequiresMountsFor = [ dataDir ];
+    }
+  ) (backups // localBackups);
 
   programs.ssh.extraConfig = ''
     Host restic-pihole

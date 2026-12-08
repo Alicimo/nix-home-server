@@ -66,7 +66,7 @@ The main validation loop is evaluation plus building the relevant derivation.
 
 Because this repo is mostly NixOS configuration, a "single test" usually means evaluating or building one target instead of the full system.
 
-- Evaluate one file for syntax with context: `nix-instantiate --parse services/adguard.nix`
+- Evaluate one file for syntax with context: `nix-instantiate --parse services/freshrss.nix`
 - Evaluate the full host after editing one module: `nix flake check --no-build`
 - Build only the top-level system derivation: `nix build .#nixosConfigurations.tiefenbacher.config.system.build.toplevel`
 - Build one custom package directly when working in `pkgs/` or `overlays/`: `nix build -f . '<attr>'`

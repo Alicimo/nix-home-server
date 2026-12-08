@@ -161,7 +161,6 @@
     enable = true;
     useRoutingFeatures = "server";
   };
-  services.atuin.enable = true;
   services.postgresql.package = pkgs.postgresql_17;
 
   programs.direnv.enable = true;

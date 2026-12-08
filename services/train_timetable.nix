@@ -1,4 +1,8 @@
-{ config, inputs, ... }:
+{
+  config,
+  inputs,
+  ...
+}:
 let
   endpoint = config.services.endpoints.train-timetable;
 in
@@ -22,4 +26,8 @@ in
     allow fd7a:115c:a1e0::/48;
     deny all;
   '';
+
+  services.applicationBackups.train-updates = {
+    paths = [ "/var/lib/private/train-updates" ];
+  };
 }

@@ -16,4 +16,12 @@ in
     openFirewall = false;
     selfhosted = true;
   };
+
+  services.applicationBackups.pinchflat = {
+    paths = [ "/var/lib/pinchflat" ];
+    exclude = [
+      "/var/lib/pinchflat/tmp"
+      "/var/lib/pinchflat/logs"
+    ];
+  };
 }

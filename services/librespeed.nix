@@ -1,7 +1,8 @@
 { config, ... }:
 let
   port = toString config.services.endpoints.librespeed.tcp.http;
-in {
+in
+{
   services.endpoints.librespeed.nginx = {
     proxy = true;
   };
@@ -10,9 +11,9 @@ in {
     librespeed = {
       image = "lscr.io/linuxserver/librespeed";
       pull = "always";
-      ports = ["${port}:80"];
+      ports = [ "${port}:80" ];
       volumes = [
-        "${config.services.globalVars.dataDir}/containers/librespeed/config:/config"
+        "${config.services.globalVars.containerDir}/librespeed/config:/config"
       ];
       environment = {
         PUID = "1000";
@@ -21,5 +22,9 @@ in {
         PASSWORD = "PASSWORD";
       };
     };
+  };
+
+  services.applicationBackups.librespeed = {
+    paths = [ "${config.services.globalVars.containerDir}/librespeed/config" ];
   };
 }

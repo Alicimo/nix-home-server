@@ -58,4 +58,8 @@ in
       }) monitoredEndpoints;
     };
   };
+
+  services.applicationBackups.gatus = {
+    paths = [ "/var/lib/private/gatus" ];
+  };
 }
