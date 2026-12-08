@@ -32,6 +32,12 @@ subdomain = "tv"
 http_port = 8409
 icon = "ersatztv.png"
 
+[filebrowser]
+module = "services/filebrowser.nix"
+subdomain = "files"
+http_port = 8026
+icon = "filebrowser.png"
+
 [freshrss]
 module = "services/freshrss.nix"
 subdomain = "rss"

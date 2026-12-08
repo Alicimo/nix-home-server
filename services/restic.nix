@@ -8,6 +8,7 @@ let
   passwordFile = "/etc/nixos/secrets/restic-password";
   environmentFile = "/etc/nixos/secrets/restic-b2.env";
   backupUser = config.users.users.alistair;
+  applications = builtins.attrValues config.services.applicationBackups;
   groups = {
     core = {
       paths = [
@@ -34,6 +35,15 @@ let
       paths = [ "${config.services.globalVars.mediaDir}/Photos" ];
     };
   };
+  selectedGroups = lib.mapAttrs (name: group: {
+    paths = lib.unique (
+      group.paths ++ lib.concatMap (app: app.paths) (lib.filter (app: app.group == name) applications)
+    );
+    exclude = lib.unique (
+      (group.exclude or [ ])
+      ++ lib.concatMap (app: app.exclude) (lib.filter (app: app.group == name) applications)
+    );
+  }) groups;
   backups = lib.mapAttrs (
     name: group:
     group
@@ -60,7 +70,7 @@ let
         Persistent = true;
       };
     }
-  ) groups;
+  ) selectedGroups;
   localBackups = lib.mapAttrs' (
     name: backup:
     lib.nameValuePair "${name}-pihole" (
@@ -84,6 +94,8 @@ let
   ) backups;
 in
 {
+  imports = [ ../modules/application-backups.nix ];
+
   programs.ssh.extraConfig = ''
     Host restic-pihole
       HostName pihole
