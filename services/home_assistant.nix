@@ -54,8 +54,6 @@
         "f ${config.services.home-assistant.configDir}/scenes.yaml 0755 hass hass"
     ];
 
-    nixpkgs.config.permittedInsecurePackages = [ "openssl-1.1.1w" ];
-
     services.nginx.virtualHosts."${config.services.endpoints.home-assistant.hostnames.public}" = {
         forceSSL = true;
         enableACME = true;

@@ -87,7 +87,6 @@
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
   nixpkgs.config.permittedInsecurePackages = [
-  "openssl-1.1.1w"
   "pinchflat-2025.9.26" # Retain Pinchflat during the NixOS 26.11 upgrade.
   ];
 
