@@ -18,6 +18,28 @@
         "type": "github"
       }
     },
+    "navidrome-couch-2-5k": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "pyproject-nix": "pyproject-nix",
+        "uv2nix": "uv2nix"
+      },
+      "locked": {
+        "lastModified": 1796726364,
+        "narHash": "sha256-njMhaoKOpkIKh/Srfvbwy2mAb+59LXqU79iPXCwBZTc=",
+        "owner": "Alicimo",
+        "repo": "Navidrome-Couch-2-5k",
+        "rev": "5a7a363b9ff673a04625bd0a157782b6adf66f0a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Alicimo",
+        "repo": "Navidrome-Couch-2-5k",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1781577229,
@@ -66,9 +88,31 @@
         "type": "github"
       }
     },
+    "pyproject-nix": {
+      "inputs": {
+        "nixpkgs": [
+          "navidrome-couch-2-5k",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1793820880,
+        "narHash": "sha256-NUMabnvaL/0Ah9WM9pBMXEp+dQjMSYjezZ/fNjXouLQ=",
+        "owner": "pyproject-nix",
+        "repo": "pyproject.nix",
+        "rev": "d43f0e74444c1f266c640fc49ce6ce6fb69d33c3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pyproject-nix",
+        "repo": "pyproject.nix",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "learnr": "learnr",
+        "navidrome-couch-2-5k": "navidrome-couch-2-5k",
         "nixpkgs": "nixpkgs_2",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "train-timetable": "train-timetable"
@@ -91,6 +135,31 @@
       "original": {
         "owner": "Alicimo",
         "repo": "train_timetable",
+        "type": "github"
+      }
+    },
+    "uv2nix": {
+      "inputs": {
+        "nixpkgs": [
+          "navidrome-couch-2-5k",
+          "nixpkgs"
+        ],
+        "pyproject-nix": [
+          "navidrome-couch-2-5k",
+          "pyproject-nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1793272761,
+        "narHash": "sha256-3CE1CEwprYlHRlRVkXDkhqec0jjF9Cti7tdk8vVDsCM=",
+        "owner": "pyproject-nix",
+        "repo": "uv2nix",
+        "rev": "c361746c7d630d98b972378290547c8d35542a7a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pyproject-nix",
+        "repo": "uv2nix",
         "type": "github"
       }
     }

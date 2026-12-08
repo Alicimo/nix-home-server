@@ -78,6 +78,12 @@ subdomain = "music"
 http_port = 4533
 icon = "navidrome.png"
 
+[navidrome-couch-2-5k]
+module = "services/navidrome_couch_2_5k.nix"
+subdomain = "running"
+http_port = 8501
+icon = "mdi-run"
+
 [nextcloud]
 module = "services/nextcloud.nix"
 enabled = false

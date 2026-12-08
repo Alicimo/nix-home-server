@@ -5,6 +5,10 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     learnr.url = "github:Alicimo/learnr";
+    navidrome-couch-2-5k = {
+      url = "github:Alicimo/Navidrome-Couch-2-5k";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     train-timetable = {
       url = "github:Alicimo/train_timetable";
       inputs.nixpkgs.follows = "nixpkgs";
