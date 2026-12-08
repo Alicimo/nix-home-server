@@ -100,6 +100,7 @@
     ripgrep # Fast recursive search like grep, but better
     tree # Displays directory structure in a tree-like format
     wget # Non-interactive network downloader
+    xclip # Command-line access to the X clipboard
     delta # Syntax-aware diff tool
     eza # Modern replacement for `ls` with more features
     fd # Simple, fast and user-friendly alternative to `find`
@@ -127,6 +128,7 @@
     devenv # Tool for reproducible, shareable developer environments
     git # Distributed version control system
     git-lfs
+    gh # GitHub CLI
     repomix # Tool for managing monorepos (multi-package repositories)
     podman # Container runtime for building and running Docker containers
     nodejs_24 # Nodejs is required to run mcp servers
