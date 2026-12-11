@@ -55,6 +55,7 @@ icon = "jellyfin.png"
 module = "services/learnr.nix"
 subdomain = "learnr"
 http_port = 8016
+icon = "mdi-school"
 
 [librespeed]
 module = "services/librespeed.nix"
