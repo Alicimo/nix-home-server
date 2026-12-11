@@ -13,6 +13,32 @@ in
     listenPort = endpoint.tcp.http;
     allowedHosts = endpoint.hostnames.public;
     openFirewall = false;
+    customCSS = ''
+      /* Keep resource groups and their labels aligned on narrow screens. */
+      @media (max-width: 639px) {
+        #widgets-wrap > .widget-container:has(.information-widget-resource) {
+          width: 100%;
+          margin-bottom: 0.75rem;
+        }
+
+        #widgets-wrap > .widget-container:has(.information-widget-resource) > div:first-child {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+          gap: 0 0.75rem;
+          width: 100%;
+        }
+
+        #widgets-wrap .information-widget-resource {
+          margin-right: 0;
+          min-width: 0;
+        }
+
+        #widgets-wrap > .widget-container:has(.information-widget-resource) > div:last-child {
+          margin-left: 0;
+          text-align: left;
+        }
+      }
+    '';
     settings = {
       title = config.networking.hostName;
       layout.Services = {
@@ -38,6 +64,7 @@ in
           label = config.networking.hostName;
           cpu = true;
           memory = true;
+          cputemp = true;
           uptime = true;
         };
       }
