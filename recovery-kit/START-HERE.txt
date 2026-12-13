@@ -1,0 +1,31 @@
+TIEFENBACHER RECOVERY — UNLOCK THE KIT
+
+Use a trusted Linux computer with internet and enough free storage. No home
+server, Pi-hole, GitHub or Backblaze website login is needed. This USB is not
+bootable. On Ubuntu, if tools are missing:
+
+  sudo apt update
+  sudo apt install gnupg python3 restic
+
+From the USB's kit directory:
+  sha256sum -c SHA256SUMS
+
+Create a private workspace on the recovery computer, NOT on this USB:
+  umask 077
+  mkdir "$HOME/recovery-work"
+  cd "$HOME/recovery-work"
+
+Replace /media/USB with the directory containing the encrypted archive:
+  gpg --no-symkey-cache --output kit.tar --decrypt /media/USB/recovery-kit.tar.gpg
+
+Enter the KIT passphrase. If GPG fails, STOP: remove the partial kit.tar and
+retry or use the second USB. Extract ONLY after successful decryption:
+  tar --extract --file kit.tar --no-same-owner
+  rm kit.tar
+  cd recovery-kit-private
+  python3 recover.py
+
+Open RUNBOOK.html in a browser for the printable recovery procedure.
+Forgotten kit passphrase: retrieve its separately secured paper copy.
+Keep decrypted credentials on trusted encrypted storage or in a live session;
+a live session's files disappear on shutdown unless saved elsewhere.

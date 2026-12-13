@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiefenbacher recovery</title>
+<style>
+body { max-width: 52rem; margin: 2rem auto; padding: 0 1rem; font: 16px/1.45 system-ui, sans-serif; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: .8rem; background: #f0f3f5; }
+h2 { break-after: avoid; } pre { break-inside: avoid; }
+@media print { body { margin: 0; font-size: 11pt; } }
+</style>
+<h1>Tiefenbacher recovery</h1>
+<p>First follow START-HERE.txt. Run these commands from the extracted
+<code>recovery-kit-private</code> directory. Use trusted Linux, working internet
+and sufficient free storage for documents and photos.</p>
+
+<h2>1. List backups</h2>
+<pre>python3 recover.py</pre>
+<p>Expect snapshot IDs and timestamps for <b>core</b> (secrets, Vaultwarden and
+application state), <b>documents</b> (including Paperless), and <b>photos</b>.
+See BACKUP-DETAILS.txt for exact paths and exclusions.</p>
+
+<h2>2. Restore</h2>
+<pre># Preview files and sizes without writing recovery files:
+python3 recover.py restore "$HOME/restored" --dry-run
+# Restore:
+sudo python3 recover.py restore "$HOME/restored"</pre>
+<p>Dry run reads repository metadata; it does not verify all backup data.</p>
+<p>The destination must not exist. The utility selects and displays each
+repository's latest snapshot, then restores core, documents and photos in order
+under separate directories. Snapshots have independent timestamps. A failure
+returns a nonzero exit status; partial files remain. Retry into a new directory.</p>
+<pre># Essential data only, or an older snapshot from one repository:
+python3 recover.py ls --only core --snapshot SNAPSHOT_ID
+sudo python3 recover.py restore "$HOME/restored-core" --only core --snapshot SNAPSHOT_ID</pre>
+<p>Original absolute paths appear beneath the group directory; for example,
+<code>restored/core/etc/nixos/secrets</code>. Root privileges preserve original
+ownership. Do not copy restored state over live applications while they run.</p>
+
+<h2>3. Recover the vault and verify files</h2>
+<p>Vaultwarden's native backup is under
+<code>restored/core/mnt/data/containers/vaultwarden</code>. Inspect its database,
+associated files and export date. On an isolated replacement, provision and stop
+Vaultwarden, then restore the native backup into <code>/var/lib/bitwarden_rs</code>
+with the replacement service's ownership. Confirm the backup layout before
+copying; use BACKUP-DETAILS.txt for application guidance.</p>
+<p>Start privately, unlock using your vault master password and MFA/recovery
+material, and verify entries and attachments. Those unlock secrets are not
+collected by the kit builder and must survive separately. This vault procedure
+still needs a successful application-level rehearsal. Open representative
+restored documents and photos too; listing snapshots alone is not verification.</p>
+
+<h2>4. Rebuild when ready</h2>
+<p><code>configuration/</code> contains the recorded NixOS source and flake.lock;
+KIT-INFO.json records its revision/date. Replacement hardware needs its own
+hardware configuration. External flake inputs require network access. Restore
+secrets privately and match application ownership to the new host.</p>
+
+<h2>If something fails</h2>
+<ul>
+<li><b>GPG:</b> check the kit passphrase and SHA256SUMS; try the other USB.
+Never extract output from failed decryption.</li>
+<li><b>Network:</b> use working public DNS, not the lost Pi-hole.</li>
+<li><b>B2 authorization:</b> the recovery key must remain active and allow listing
+and reading all three repositories. Revocation needs independent Backblaze
+account recovery.</li>
+<li><b>Wrong restic password:</b> the B2 key grants downloads; the restic password
+in credentials/ decrypts them. The GPG passphrase unlocks this kit. These are
+three separate secrets.</li>
+<li><b>Utility failure:</b> manual Bash fallback for core (read the key values from
+credentials/b2.json, then enter them at these prompts):</li>
+</ul>
+<pre>read -r -p 'B2 key ID: ' B2_ACCOUNT_ID
+read -r -s -p 'B2 application key: ' B2_ACCOUNT_KEY; printf '\n'
+export B2_ACCOUNT_ID B2_ACCOUNT_KEY
+restic --no-lock --no-cache -r b2:tiefenbacher-restic:core --password-file "$PWD/credentials/restic-password" snapshots
+# For restore, create a private new target and use: restore SNAPSHOT_ID --target /new/target
+# Replace :core with :documents or :photos as needed; KIT-INFO.json has exact addresses.
+unset B2_ACCOUNT_ID B2_ACCOUNT_KEY</pre>
+<p>After recovery, shut down disposable live sessions or remove the decrypted
+workspace from trusted encrypted storage. Keep two off-site encrypted copies
+and the kit passphrase separately. Rehearse again after credential changes.</p>
+<p>Rehearsal date: __________ &nbsp; Snapshot IDs: ____________________<br>
+Documents/photos opened: __________ &nbsp; Vault unlocked/verified: __________</p>
+</html>

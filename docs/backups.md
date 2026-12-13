@@ -1,5 +1,9 @@
 # Restic backups
 
+For loss of the server and Pi-hole, build and rehearse the independent encrypted
+[off-site recovery kit](../recovery-kit/README.md). Its runbook and scripts work without
+this host's generated Restic wrappers or a running Vaultwarden instance.
+
 `services/restic.nix` shares paths, exclusions, and retention between B2 and the
 Pi-hole USB repositories at `/mnt/usb/backups/tiefenbacher/{core,documents,photos}`.
 All groups keep 14 daily, 8 weekly, 12 monthly, and 10 yearly snapshots.

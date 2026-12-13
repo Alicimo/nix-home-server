@@ -55,8 +55,10 @@ Run commands from the repo root: `/home/alistair/configuration`.
 
 ## Test Commands
 
-There is no standalone unit-test suite checked into this repository today.
-The main validation loop is evaluation plus building the relevant derivation.
+The main NixOS validation loop is evaluation plus building the relevant derivation.
+Recovery kit tooling and its manual rehearsal checklist live in `recovery-kit/`.
+There is no checked-in recovery test suite; validate changes by building and
+decrypting a dummy kit and rehearsing a restore from temporary local repositories.
 
 - Fastest broad validation: `nix flake check --no-build`
 - Stronger validation for the whole host: `nix build .#nixosConfigurations.tiefenbacher.config.system.build.toplevel`

@@ -1,2 +1,7 @@
 result
 secrets/*
+recovery-kit*.gpg
+recovery-kit*.tar
+/recovery-kit-private/
+/kit.tar
+__pycache__/

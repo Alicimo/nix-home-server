@@ -145,6 +145,7 @@
     yt-dlp
     borgbackup
     restic
+    gnupg
     fuse3
 
     # CLI utilities (included in MacOS)
