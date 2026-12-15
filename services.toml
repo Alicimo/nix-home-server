@@ -33,6 +33,12 @@ subdomain = "uptime"
 http_port = 2542
 icon = "gatus.png"
 
+[hermes]
+module = "services/hermes.nix"
+subdomain = "hermes"
+http_port = 9120
+icon = "mdi-robot"
+
 [homepage]
 module = "services/homepage.nix"
 subdomain = "home"

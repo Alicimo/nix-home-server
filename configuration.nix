@@ -24,7 +24,6 @@
     ./hardware-configuration.nix
     ./vim.nix
     ./service-endpoints.nix
-    ./modules/hermes-isolation.nix
     modules/vars.nix
     services/samba.nix
     services/libation.nix

@@ -4,6 +4,7 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+    hermes.url = "github:NousResearch/hermes-agent";
     learnr.url = "github:Alicimo/learnr";
     navidrome-couch-2-5k = {
       url = "github:Alicimo/Navidrome-Couch-2-5k";
