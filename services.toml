@@ -112,6 +112,12 @@ subdomain = "pdf"
 http_port = 1966
 icon = "stirling-pdf.png"
 
+[syncthing]
+module = "services/syncthing.nix"
+subdomain = "sync"
+http_port = 8384
+icon = "syncthing.png"
+
 [train-timetable]
 module = "services/train_timetable.nix"
 subdomain = "trains"
