@@ -9,6 +9,9 @@ let
   uid = 981;
   stateDir = "${config.services.globalVars.appDataDir}/hermes";
   hermesHome = "${stateDir}/.hermes";
+  browserDir = "/var/lib/hermes-browser";
+  cdpPort = "9222";
+  cdpUrl = "http://127.0.0.1:${cdpPort}";
   endpoint = config.services.endpoints.hermes;
   fqdn = endpoint.hostnames.public;
 
@@ -18,6 +21,9 @@ let
     table inet hermes_outbound {
       chain output {
         type filter hook output priority filter; policy accept;
+        # Chromium's DevTools listener has no client authentication.
+        ip daddr 127.0.0.1 tcp dport ${cdpPort} meta skuid != ${toString uid} counter reject
+        ip6 daddr ::1 tcp dport ${cdpPort} meta skuid != ${toString uid} counter reject
         meta skuid ${toString uid} jump hermes
       }
 
@@ -29,6 +35,7 @@ let
         ip daddr 192.168.178.31 meta l4proto { tcp, udp } th dport 53 accept
         ip6 daddr 2a02:838a:2079:9000::1 meta l4proto { tcp, udp } th dport 53 accept
 
+        oifname "lo" ip daddr 127.0.0.1 tcp dport ${cdpPort} counter accept
         fib daddr type local counter reject
         oifname { "lo", "tailscale0" } counter reject
         ip daddr { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/3 } counter reject
@@ -61,6 +68,7 @@ in
     inherit stateDir;
     environmentFiles = [ "/etc/nixos/secrets/hermes.env" ];
     settings = {
+      browser.cdp_url = cdpUrl;
       model = {
         provider = "openai-codex";
         default = "gpt-6-sol";
@@ -81,8 +89,33 @@ in
 
   systemd.services.hermes-agent = {
     requires = [ "hermes-outbound.service" ];
-    after = [ "hermes-outbound.service" ];
+    wants = [ "hermes-browser.service" ];
+    after = [
+      "hermes-outbound.service"
+      "hermes-browser.service"
+    ];
     unitConfig.RequiresMountsFor = [ stateDir ];
+  };
+
+  systemd.services.hermes-browser = {
+    description = "Dedicated Chromium browser for Hermes";
+    requires = [ "hermes-outbound.service" ];
+    after = [ "hermes-outbound.service" ];
+    environment.HOME = browserDir;
+    serviceConfig = {
+      User = "hermes";
+      Group = "hermes";
+      StateDirectory = "hermes-browser";
+      StateDirectoryMode = "0700";
+      UMask = "0077";
+      NoNewPrivileges = true;
+      PrivateTmp = true;
+      ProtectSystem = "strict";
+      ExecStart = "${pkgs.chromium}/bin/chromium --headless --no-first-run --user-data-dir=${browserDir}/profile --remote-debugging-address=127.0.0.1 --remote-debugging-port=${cdpPort} about:blank";
+      ExecStartPost = "${pkgs.curl}/bin/curl --fail --silent --show-error --output /dev/null --retry 8 --retry-connrefused --retry-max-time 15 --max-time 2 ${cdpUrl}/json/version";
+      Restart = "always";
+      RestartSec = 5;
+    };
   };
 
   # Manage only our table so Docker and Tailscale keep their own rules.
