@@ -7,6 +7,7 @@
 let
   # Keep the UID stable because the outbound firewall matches socket owners.
   uid = 981;
+  userManager = "user@${toString uid}.service";
   stateDir = "${config.services.globalVars.appDataDir}/hermes";
   hermesHome = "${stateDir}/.hermes";
   browserDir = "/var/lib/hermes-browser";
@@ -36,6 +37,7 @@ let
         ip6 daddr 2a02:838a:2079:9000::1 meta l4proto { tcp, udp } th dport 53 accept
 
         oifname "lo" ip daddr 127.0.0.1 tcp dport ${cdpPort} counter accept
+        oifname "lo" ip daddr 127.0.0.1 tcp dport ${toString endpoint.tcp.http} counter accept
         fib daddr type local counter reject
         oifname { "lo", "tailscale0" } counter reject
         ip daddr { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/3 } counter reject
@@ -59,7 +61,8 @@ in
     inherit uid;
     group = "hermes";
     home = stateDir;
-    linger = false;
+    # Restart-safe cron workers need a user bus even without a login session.
+    linger = true;
   };
 
   services.hermes-agent = {
@@ -88,11 +91,15 @@ in
   environment.systemPackages = [ config.services.hermes-agent.package ];
 
   systemd.services.hermes-agent = {
-    requires = [ "hermes-outbound.service" ];
+    requires = [
+      "hermes-outbound.service"
+      userManager
+    ];
     wants = [ "hermes-browser.service" ];
     after = [
       "hermes-outbound.service"
       "hermes-browser.service"
+      userManager
     ];
     unitConfig.RequiresMountsFor = [ stateDir ];
   };
